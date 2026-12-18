@@ -22,10 +22,16 @@ class Settings:
     # ============================================================
     # DATABASE
     # ============================================================
-    DATABASE_URL: str = os.getenv(
-        "DATABASE_URL",
-        "sqlite:///./data/aphri.db"
-    )
+    DATABASE_URL: str = os.getenv("DATABASE_URL", "")
+
+    if not DATABASE_URL:
+        raise RuntimeError(
+            "DATABASE_URL environment variable is not set. "
+            "Add it in AletCloud app environment variables."
+        )
+
+    if DATABASE_URL.startswith("postgres://"):
+        DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
     
     # ============================================================
     # JWT AUTHENTICATION
