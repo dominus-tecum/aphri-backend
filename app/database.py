@@ -32,7 +32,7 @@ class UUIDType(TypeDecorator):
         return value
 
 # ============================================================
-# DATABASE ENGINE
+# DATABASE URL + ENGINE
 # ============================================================
 DATABASE_URL = os.getenv("DATABASE_URL")
 
@@ -42,9 +42,12 @@ if not DATABASE_URL:
         "Add it in AletCloud app environment variables."
     )
 
-# SQLAlchemy 2.x requires postgresql:// (not postgres://)
 if DATABASE_URL.startswith("postgres://"):
     DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
+
+# Force psycopg2 driver to avoid SQLAlchemy 2.1 defaulting to psycopg 3
+if DATABASE_URL.startswith("postgresql://") and "+" not in DATABASE_URL.split("://")[0]:
+    DATABASE_URL = DATABASE_URL.replace("postgresql://", "postgresql+psycopg2://", 1)
 
 engine = create_engine(
     DATABASE_URL,
